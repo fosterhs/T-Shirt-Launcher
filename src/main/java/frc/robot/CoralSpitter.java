@@ -19,7 +19,7 @@ public class CoralSpitter {
   private final Timer intakeSensorTimer = new Timer(); // Keeps track of how long coral has not been detected for. Resets to 0 seconds as soon as coral is detected.
   private final Timer exhaustSensorTimer = new Timer(); // Keeps track of how long coral has not been detected for. Resets to 0 seconds as soon as coral is detected.
   private final double exhaustDelay = 0.3; // How long the spitMotor will continue running for after a coral is no longer detected in seconds.
-  private final double intakeDelay = 0.3; // How long the spitMotor will wait before starting to intake a coral in seconds.
+  private final double intakeDelay = 0.1; // How long the spitMotor will wait before starting to intake a coral in seconds.
   private boolean isSpitting = false; // Returns true if the spitter is in the process of ejecting a coral. 
 
   public CoralSpitter() {
@@ -43,7 +43,7 @@ public class CoralSpitter {
     if (isSpitting) {
       spitMotor.setControl(spitMotorVoltageRequest.withOutput(1.8)); // Scores the coral
     } else if (!getExhaustSensor() && intakeSensorTimer.get() > intakeDelay) {
-      spitMotor.setControl(spitMotorVoltageRequest.withOutput(1.8)); // Loads the coral about halfway into the mechanism.
+      spitMotor.setControl(spitMotorVoltageRequest.withOutput(0.9)); // Loads the coral about halfway into the mechanism.
     } else if (!getExhaustSensor()) {
       spitMotor.setControl(spitMotorVoltageRequest.withOutput(-0.9)); // Runs the mechanism in reverse to prevent jams.
     } else {
