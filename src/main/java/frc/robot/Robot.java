@@ -34,9 +34,14 @@ public class Robot extends TimedRobot {
   private final CoralSpitter coralSpitter = new CoralSpitter(); // Contains the coral ejector motor and coral sensor. 
   private final Climber climber = new Climber(); // Contains the climber motor.
   private final AlgaeYeeter algaeYeeter = new AlgaeYeeter(); // Contains the algae sensor, algae yeeter arm motor, and algae yeeter intake motors.
-  private final CANdle frontCandle = new CANdle(0, "canivore"); // Initializes the lights on the left side of the robot.
-  private final CANdle backCandle = new CANdle(1, "canivore"); // Initializes the lights on the right side of the robot.
-  private SolidColor SolidColorOut = new SolidColor(0, 39); // Used to control the CANdle lights.
+  private final CANdle frontCandle = new CANdle(0, "canivore"); // Initializes the lights on the front of the robot.
+  private final CANdle backCandle = new CANdle(1, "canivore"); // Initializes the lights on the back of the robot.
+  private final RGBWColor offColor = new RGBWColor(0, 0, 0); // Represents LEDs that are off.
+  private final RGBWColor redColor = new RGBWColor(255, 0, 0); // Represents red LEDs.
+  private final RGBWColor greenColor = new RGBWColor(0, 255, 0); // Represents green LEDs.
+  private final RGBWColor blueColor = new RGBWColor(0, 0, 255); // Represents blue LEDs.
+  private RGBWColor currentColor = offColor; // Stores the current color of the CANdle.
+  private SolidColor SolidColorRequest = new SolidColor(0, 39); // Used to control the CANdle lights.
   private boolean candleStrobeState = true; // Stores whether the candles are on or off. Used to produce a stobe effect.
   private int period = 0; // Keeps track of how many periods have elapsed since the begining of the program.
   
@@ -100,19 +105,18 @@ public class Robot extends TimedRobot {
     period++;
     if (period % 2 == 0) candleStrobeState = !candleStrobeState;
 
-    RGBWColor RGBWColorOut; // Used to set the color of the CANdle lights.
     if (swerve.getAccurateCalibrationTimer() < 0.2 && candleStrobeState) { // Strobes the lights for 1 second after an accurate vision calibration is made.
-      RGBWColorOut = new RGBWColor(0, 0, 0);
+      currentColor = offColor;
     } else if (currScoreMode == scoreMode.Branch) { // Blue color for Branch mode.
-      RGBWColorOut = new RGBWColor(0, 0, 255);
+      currentColor = blueColor;
     } else if (currScoreMode == scoreMode.L1) { // Red color for L1 mode.
-      RGBWColorOut = new RGBWColor(255, 0, 0);
-    } else { // Green color for Algae Mode.
-      RGBWColorOut = new RGBWColor(0, 255, 0);
+      currentColor = redColor;
+    } else  if (currScoreMode == scoreMode.Algae) { // Green color for Algae Mode.
+      currentColor = greenColor;
     } 
     
-    frontCandle.setControl(SolidColorOut.withColor(RGBWColorOut));
-    backCandle.setControl(SolidColorOut);
+    frontCandle.setControl(SolidColorRequest.withColor(currentColor));
+    backCandle.setControl(SolidColorRequest);
   }
 
   public void autonomousInit() {
