@@ -1,14 +1,11 @@
 package frc.robot;
-
-import com.ctre.phoenix6.controls.SolidColor;
-import com.ctre.phoenix6.hardware.CANdle;
 import com.ctre.phoenix6.signals.RGBWColor;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType; 
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
@@ -28,21 +25,6 @@ public class Robot extends TimedRobot {
 
   // Initializes the different subsystems of the robot.
   private final Drivetrain swerve = new Drivetrain(); // Contains the Swerve Modules, Gyro, Path Follower, Target Tracking, Odometry, and Vision Calibration.
-  private final Elevator elevator = new Elevator(); // Contains the elevator motor and limit switches.
-  private final CoralSpitter coralSpitter = new CoralSpitter(); // Contains the coral ejector motor and coral sensor. 
-  private final Climber climber = new Climber(); // Contains the climber motor.
-  private final AlgaeYeeter algaeYeeter = new AlgaeYeeter(); // Contains the algae sensor, algae yeeter arm motor, and algae yeeter intake motors.
-  private final CANdle frontCandle = new CANdle(0, "canivore"); // Initializes the lights on the front of the robot.
-  private final CANdle backCandle = new CANdle(1, "canivore"); // Initializes the lights on the back of the robot.
-  private final RGBWColor offColor = new RGBWColor(0, 0, 0); // Represents LEDs that are off.
-  private final RGBWColor redColor = new RGBWColor(255, 0, 0); // Represents red LEDs.
-  private final RGBWColor greenColor = new RGBWColor(0, 255, 0); // Represents green LEDs.
-  private final RGBWColor blueColor = new RGBWColor(0, 0, 255); // Represents blue LEDs.
-  private RGBWColor currentColor = offColor; // Stores the current color of the CANdle.
-  private SolidColor SolidColorRequest = new SolidColor(0, 39); // Used to control the CANdle lights.
-  private boolean candleStrobeState = true; // Stores whether the candles are on or off. Used to produce a stobe effect.
-  private int period = 0; // Keeps track of how many periods have elapsed since the begining of the program.
-  
   // Auto Variables
   private final SendableChooser<String> autoChooser = new SendableChooser<>();
   private static final String auto1 = "autuo1"; 
@@ -93,34 +75,10 @@ public class Robot extends TimedRobot {
   public void robotPeriodic() {
     // Publishes information about the robot and robot subsystems to the Dashboard.
     swerve.updateDash();
-    elevator.updateDash();
-    coralSpitter.updateDash();
-    algaeYeeter.updateDash();
-    climber.updateDash();
-    updateDash();
-
-    // Causes the candleStrobeState variable to oscillate between true and false every 5 periods (0.1 seconds).
-    period++;
-    if (period % 2 == 0) candleStrobeState = !candleStrobeState;
-
-    if (swerve.getAccurateCalibrationTimer() < 0.2 && candleStrobeState) { // Strobes the lights for 1 second after an accurate vision calibration is made.
-      currentColor = offColor;
-    } else if (currScoreMode == scoreMode.Branch) { // Blue color for Branch mode.
-      currentColor = blueColor;
-    } else if (currScoreMode == scoreMode.L1) { // Red color for L1 mode.
-      currentColor = redColor;
-    } else  if (currScoreMode == scoreMode.Algae) { // Green color for Algae Mode.
-      currentColor = greenColor;
-    } 
-    
-    frontCandle.setControl(SolidColorRequest.withColor(currentColor));
-    backCandle.setControl(SolidColorRequest);
-  }
+    updateDash(); }
 
   public void autonomousInit() {
     autoCompleted = true;
-    coralSpitter.init(); // Should be called in autoInit() and teleopInit(). Required for the coralSpitter to function correctly.
-    algaeYeeter.init(); // Should be called in autoInit() and teleopInit(). Required for the algaeYeeter to function correctly.
     autoStage = 1;
     autoSelected = autoChooser.getSelected();
     switch (autoSelected) {
@@ -172,8 +130,6 @@ public class Robot extends TimedRobot {
     for (int limelightIndex = 0; limelightIndex < swerve.limelights.length; limelightIndex++) { // Iterates through each limelight.
       swerve.addVisionEstimate(limelightIndex, true); // Checks to see ifs there are reliable April Tags in sight of the Limelight and updates the robot position on the field.
     }
-    coralSpitter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the coralSpitter to function correctly.
-    algaeYeeter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the algaeYeeter to function correctly.
     switch (autoSelected) {
       case auto1:
         switch (autoStage) {
@@ -298,8 +254,6 @@ public class Robot extends TimedRobot {
   
   public void teleopInit() {
     swerve.pushCalibration(true, swerve.getFusedAng()); // Updates the robot's position on the field.
-    coralSpitter.init(); // Should be called in autoInit() and teleopInit(). Required for the coralSpitter to function correctly.
-    algaeYeeter.init(); // Should be called in autoInit() and teleopInit(). Required for the algaeYeeter to function correctly.
   }
 
   public void teleopPeriodic() {
@@ -309,34 +263,10 @@ public class Robot extends TimedRobot {
       swerve.addVisionEstimate(limelightIndex, true); // Checks to see ifs there are reliable April Tags in sight of the Limelight and updates the robot position on the field.
     }
 
-    // Sets both controllers to rumble for 0.7 seconds if a coral or algae has just been intaked or exhuasted.
-    if ((coralSpitter.getExhaustTimer() > 0.1 && coralSpitter.getExhaustTimer() < 0.8) || (coralSpitter.getIntakeTimer() > 0.1 && coralSpitter.getIntakeTimer() < 0.8)
-      || (algaeYeeter.getExhaustTimer() > 0.1 && algaeYeeter.getExhaustTimer() < 0.8) || (algaeYeeter.getIntakeTimer() > 0.1 && algaeYeeter.getIntakeTimer() < 0.8)) {
-      operator.setRumble(RumbleType.kBothRumble, 1.0);
-      driver.setRumble(RumbleType.kBothRumble, 1.0);
-    } else {
-      operator.setRumble(RumbleType.kBothRumble, 0.0);
-      driver.setRumble(RumbleType.kBothRumble, 0.0);
-    }
-
-    if (driver.getPOV() == 0) currScoreMode = scoreMode.Algae; // D-Pad up
-    if (driver.getPOV() == 90) currScoreMode = scoreMode.Branch; // D-pad left
-    if (driver.getPOV() == 180) currScoreMode = scoreMode.L1; // D-pad down
     
-    coralSpitter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the coralSpitter to function correctly.
-    algaeYeeter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the algaeYeeter to function correctly.
 
     if (driver.getRawButtonPressed(1)) boostMode = true; // A button sets boost mode. (100% speed up from default of 60%).
     if (driver.getRawButtonPressed(2)) boostMode = false; // B Button sets default mode (60% of full speed).
-    if (elevator.getPosition() > 10.0) {
-      speedScaleFactor = 0.15;
-      boostMode = false;
-    } else if (boostMode) {
-      speedScaleFactor = 1.0;
-    } else {
-      speedScaleFactor = 0.65;
-    }
-    
     // Applies a deadband to controller inputs. Also limits the acceleration of controller inputs.
     double xVel = xAccLimiter.calculate(MathUtil.applyDeadband(-driver.getLeftY(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
     double yVel = yAccLimiter.calculate(MathUtil.applyDeadband(-driver.getLeftX(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
@@ -349,20 +279,10 @@ public class Robot extends TimedRobot {
     }
 
     if (swerveLock) {
-      swerve.xLock(); // Locks the swerve modules (for defense).
-    } else if (driver.getRawButtonPressed(6)) { // Right bumper button
-      calcNearestScoringPose(); // Calculates the closest scoring position.
-      swerve.resetDriveController(scoringHeadings[nearestScoreIndex]); // Prepares the robot to drive to the closest scoring position.
-    } else if (driver.getRawButton(6)) { // Right bumper button
-      if (nearestScoreIndex < 18) {
-        swerve.driveTo(scoringPositionsX[nearestScoreIndex], scoringPositionsY[nearestScoreIndex], scoringHeadings[nearestScoreIndex]); // Drives to the closest scoring position.
-      } else {
-        swerve.aimDrive(xVel, yVel, scoringHeadings[nearestScoreIndex], true);
-      }
-    } else {
-      swerve.drive(xVel, yVel, angVel, true, 0.0, 0.0); // Drive at the velocity demanded by the controller.
-    }
-
+      swerve.xLock();  
+  }  else {
+      swerve.drive(xVel, yVel, angVel, false, 0.0, 0.0);  
+  }
     // The following 3 calls allow the user to calibrate the position of the robot based on April Tag information. Should be called when the robot is stationary. Button 7 is "View", the right center button.
     if (driver.getRawButtonPressed(7)) {
       swerve.calcPriorityLimelightIndex();
@@ -402,7 +322,7 @@ public class Robot extends TimedRobot {
 
     if (operator.getRawButton(6)) // Right bumper button
 
-    climber.setSpeed(MathUtil.applyDeadband(-operator.getLeftY(), 0.1)); // Left stick Y
+   // Left stick Y
     if (operator.getRawButtonPressed(8)) { // Right center button
     }
   }
