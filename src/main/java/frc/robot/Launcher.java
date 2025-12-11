@@ -12,8 +12,8 @@ public class Launcher {
     private static final double PSI_Scale = 49.8;
     private static final double PSI_Offset = -26.1;
 
-    private final VictorSPX motor1 = new VictorSPX(5); //Activates VictorSPX on CAN ID 5
-    private final VictorSPX motor2 = new VictorSPX(2); //Activates VictorSPX on CAN ID 2
+    private final VictorSPX motor1 = new VictorSPX(5); //Activates VictorSPX on CAN ID 5(mini)
+    private final VictorSPX motor2 = new VictorSPX(2); //Activates VictorSPX on CAN ID 2(big)
     private final AnalogPotentiometer voltRead = new AnalogPotentiometer(0, 5, 0); //potentiometer on analog port 0
     private double PSIRead = (PSI_Scale * voltRead.get()) + PSI_Offset; //Calculates PSI from potentiometer voltage
     //private boolean buttonState = false;
