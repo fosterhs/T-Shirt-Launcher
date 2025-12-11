@@ -1,0 +1,45 @@
+package frc.robot;
+
+import com.ctre.phoenix.motorcontrol.VictorSPXControlMode;
+import com.ctre.phoenix.motorcontrol.can.VictorSPX;
+
+import edu.wpi.first.wpilibj.AnalogPotentiometer;
+//import edu.wpi.first.wpilibj.DigitalInput;
+//import edu.wpi.first.wpilibj.motorcontrol.Victor;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
+public class Launcher {
+    private static final double PSI_Scale = 49.8;
+    private static final double PSI_Offset = -26.1;
+
+    private final VictorSPX motor1 = new VictorSPX(5); //Activates VictorSPX on CAN ID 5
+    private final VictorSPX motor2 = new VictorSPX(2); //Activates VictorSPX on CAN ID 2
+    private final AnalogPotentiometer voltRead = new AnalogPotentiometer(0, 5, 0); //potentiometer on analog port 0
+    private double PSIRead = (PSI_Scale * voltRead.get()) + PSI_Offset; //Calculates PSI from potentiometer voltage
+    //private boolean buttonState = false;
+    //private double PSI = 50.0; //Desired PSI value
+
+    public Launcher() {
+        //Constructor for the Launcher class
+        motor1.configFactoryDefault();
+        motor2.configFactoryDefault();
+    }
+
+    public void setOutputSolenid(double PercentOutput) {
+        motor1.set(VictorSPXControlMode.PercentOutput, PercentOutput);
+    }
+
+    public void setInputSolenoid(double PercentOutput) {
+        motor2.set(VictorSPXControlMode.PercentOutput, PercentOutput);
+    }
+
+    public double getPSI() {
+        return PSIRead;
+    }
+
+    public void updateDashboard() {
+        SmartDashboard.putNumber("Launcher PSI", getPSI());
+        //SmartDashboard.putNumber("Volt Read", voltRead.get());
+    }
+
+}
