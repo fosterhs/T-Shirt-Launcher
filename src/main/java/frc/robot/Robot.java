@@ -29,10 +29,6 @@ public class Robot extends TimedRobot {
 
   // Initializes the different subsystems of the robot.
   private final Drivetrain swerve = new Drivetrain(); // Contains the Swerve Modules, Gyro, Path Follower, Target Tracking, Odometry, and Vision Calibration.
-  private final Elevator elevator = new Elevator(); // Contains the elevator motor and limit switches.
-  private final CoralSpitter coralSpitter = new CoralSpitter(); // Contains the coral ejector motor and coral sensor. 
-  private final Climber climber = new Climber(); // Contains the climber motor.
-  private final AlgaeYeeter algaeYeeter = new AlgaeYeeter(); // Contains the algae sensor, algae yeeter arm motor, and algae yeeter intake motors.
   private final CANdle frontCandle = new CANdle(0, "canivore"); // Initializes the lights on the front of the robot.
   private final CANdle backCandle = new CANdle(1, "canivore"); // Initializes the lights on the back of the robot.
   private final RGBWColor offColor = new RGBWColor(0, 0, 0); // Represents LEDs that are off.
@@ -94,10 +90,6 @@ public class Robot extends TimedRobot {
   public void robotPeriodic() {
     // Publishes information about the robot and robot subsystems to the Dashboard.
     swerve.updateDash();
-    elevator.updateDash();
-    coralSpitter.updateDash();
-    algaeYeeter.updateDash();
-    climber.updateDash();
     updateDash();
 
     // Causes the candleStrobeState variable to oscillate between true and false every 5 periods (0.1 seconds).
@@ -120,8 +112,6 @@ public class Robot extends TimedRobot {
 
   public void autonomousInit() {
     autoCompleted = true;
-    coralSpitter.init(); // Should be called in autoInit() and teleopInit(). Required for the coralSpitter to function correctly.
-    algaeYeeter.init(); // Should be called in autoInit() and teleopInit(). Required for the algaeYeeter to function correctly.
     autoStage = 1;
     autoSelected = autoChooser.getSelected();
     switch (autoSelected) {
@@ -173,8 +163,6 @@ public class Robot extends TimedRobot {
     for (int limelightIndex = 0; limelightIndex < swerve.limelights.length; limelightIndex++) { // Iterates through each limelight.
       swerve.addVisionEstimate(limelightIndex, true); // Checks to see ifs there are reliable April Tags in sight of the Limelight and updates the robot position on the field.
     }
-    coralSpitter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the coralSpitter to function correctly.
-    algaeYeeter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the algaeYeeter to function correctly.
     switch (autoSelected) {
       case auto1:
         switch (autoStage) {
@@ -330,7 +318,7 @@ public class Robot extends TimedRobot {
     if (driver.getRawButtonPressed(1)) boostMode = true; // A button sets boost mode. (100% speed up from default of 60%).
     if (driver.getRawButtonPressed(2)) boostMode = false; // B Button sets default mode (60% of full speed).
     if (elevator.getPosition() > 10.0) {
-      speedScaleFactor = 0.15;
+      speedScaleFactor = 0.15; 
       boostMode = false;
     } else if (boostMode) {
       speedScaleFactor = 1.0;
