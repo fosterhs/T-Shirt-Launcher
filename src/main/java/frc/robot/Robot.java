@@ -34,7 +34,7 @@ public class Robot extends TimedRobot {
   private final RGBWColor offColor = new RGBWColor(0, 0, 0); // Represents LEDs that are off.
   private final RGBWColor redColor = new RGBWColor(255, 0, 0); // Represents red LEDs.
   private final RGBWColor greenColor = new RGBWColor(0, 255, 0); // Represents green LEDs.
-  private final RGBWColor blueColor = new RGBWColor(0, 0, 255); // Represents blue LEDs.
+  private final RGBWColor yellowColor = new RGBWColor(255, 255, 0); // Represents yellow LEDs.
   private RGBWColor currentColor = offColor; // Stores the current color of the CANdle.
   private SolidColor SolidColorRequest = new SolidColor(0, 39); // Used to control the CANdle lights.
   private boolean candleStrobeState = true; // Stores whether the candles are on or off. Used to produce a stobe effect.
@@ -96,15 +96,12 @@ public class Robot extends TimedRobot {
     period++;
     if (period % 2 == 0) candleStrobeState = !candleStrobeState;
 
-    if (swerve.getAccurateCalibrationTimer() < 0.2 && candleStrobeState) { // Strobes the lights for 1 second after an accurate vision calibration is made.
-      currentColor = offColor;
-    } else if (currScoreMode == scoreMode.Branch) { // Blue color for Branch mode.
-      currentColor = blueColor;
-    } else if (currScoreMode == scoreMode.L1) { // Red color for L1 mode.
-      currentColor = redColor;
-    } else  if (currScoreMode == scoreMode.Algae) { // Green color for Algae Mode.
+    if (PSIRead() <= 0 &&  swerve.xLock();) { // if there's no pressure and wheel is locked show green LED(safe)
       currentColor = greenColor;
-    } 
+    } else if (PSIRead() <= 0) { // if pressure is equals to 0 yellow color
+      currentColor = yellowColor;
+    } else if (PSIRead() > 0) { // if ANY pressure, set color as red.
+      currentColor = redColor; 
     
     frontCandle.setControl(SolidColorRequest.withColor(currentColor));
     backCandle.setControl(SolidColorRequest);
