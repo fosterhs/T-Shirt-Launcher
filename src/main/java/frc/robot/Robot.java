@@ -14,7 +14,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class Robot extends TimedRobot {
   private final XboxController driver = new XboxController(0); // Initializes the driver controller.
-  private final XboxController launcherController = new XboxController(1); // Initializes the operator controller.
+  private final XboxController launcherController = new XboxController(1); // Initializes the launchert controller.
   private final Launcher launcher = new Launcher();
 
   // Limits the acceleration of the drivetrain by smoothing controller inputs.
@@ -26,7 +26,7 @@ public class Robot extends TimedRobot {
   private double rotationScaleFactor = 0.3; // Scales the rotational speed of the robot that results from controller inputs. 1.0 corresponds to full speed. 0.0 is fully stopped.
   private boolean boostMode = false; // Stores whether the robot is at 100% speed (boost mode), or at ~65% speed (normal mode).
   private boolean swerveLock = false; // Controls whether the swerve drive is in x-lock (for defense) or is driving. 
-
+  private boolean isRefilling = false;//refill tank
   // Initializes the different subsystems of the robot.
   private final Drivetrain swerve = new Drivetrain(); // Contains the Swerve Modules, Gyro, Path Follower, Target Tracking, Odometry, and Vision Calibration.
   private final CANdle frontCandle = new CANdle(0, "canivore"); // Initializes the lights on the front of the robot.
@@ -96,7 +96,7 @@ public class Robot extends TimedRobot {
     period++;
     if (period % 2 == 0) candleStrobeState = !candleStrobeState;
 
-    if (PSIRead() <= 0 &&  swerve.xLock();) { // if there's no pressure and wheel is locked show green LED(safe)
+    if (PSIRead() <= 0 &&  swerveLock == true) { // if there's no pressure and wheel is locked show green LED(safe)
       currentColor = greenColor;
     } else if (PSIRead() <= 0) { // if pressure is equals to 0 yellow color
       currentColor = yellowColor;
@@ -106,6 +106,15 @@ public class Robot extends TimedRobot {
     frontCandle.setControl(SolidColorRequest.withColor(currentColor));
     backCandle.setControl(SolidColorRequest);
   }
+  if (PSIRead() < 29 && !isRefilling) {
+    isRefilling = true;
+    motor1.set(ControlMode.PercentOutput, 1.0); // Start refilling
+  } else if (PSIRead() >= 31 && isRefilling) {
+    isRefilling = false;
+    motor1.set(ControlMode.PercentOutput, 0.0); // Stop refilling
+  }
+
+  
 
   public void autonomousInit() {
     autoCompleted = true;
@@ -330,8 +339,8 @@ public class Robot extends TimedRobot {
 
     if (driver.getRawButton(3)) { // X button
       swerveLock = true; // Pressing the X-button causes the swerve modules to lock (for defense).
-    } else if (Math.abs(driver.getLeftY()) >= 0.05 || Math.abs(driver.getLeftX()) >= 0.05 || Math.abs(driver.getRightX()) >= 0.05) {
-      swerveLock = false; // Pressing any joystick more than 5% will cause the swerve modules stop locking and begin driving.
+    } else if (driver.getRawButton(4)){//Y button
+      swerveLock = false;//pressing the Y-button can get rid of the swervelock allowing the robot to move.
     }
 
     if (swerveLock) {
@@ -523,7 +532,8 @@ public class Robot extends TimedRobot {
   // Helps prevent loop overruns on startup by running every user created command in every class before the match starts. Not sure why this helps, but it does.
   public void runAll() { 
     swerve.resetDriveController(0.0);
-    swerve.xLock();
+    swerve.:97
+      ();
     swerve.aimDrive(-3.0, 2.0, 105.0, false);
     swerve.driveTo(1.0, -2.0, -75.0);
     swerve.resetPathController(0);
