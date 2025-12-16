@@ -96,24 +96,24 @@ public class Robot extends TimedRobot {
     period++;
     if (period % 2 == 0) candleStrobeState = !candleStrobeState;
 
-    if (PSIRead() <= 0 &&  swerveLock == true) { // if there's no pressure and wheel is locked show green LED(safe)
+    if (launcher.getPSI() <= 0 &&  swerveLock == true) { // if there's no pressure and wheel is locked show green LED(safe)
       currentColor = greenColor;
-    } else if (PSIRead() <= 0) { // if pressure is equals to 0 yellow color
+    } else if (launcher.getPSI() <= 0) { // if pressure is equals to 0 yellow color
       currentColor = yellowColor;
-    } else if (PSIRead() > 0) { // if ANY pressure, set color as red.
+    } else if (launcher.getPSI() > 0) { // if ANY pressure, set color as red.
       currentColor = redColor; 
     
     frontCandle.setControl(SolidColorRequest.withColor(currentColor));
     backCandle.setControl(SolidColorRequest);
   }
-  if (PSIRead() < 29 && !isRefilling) {
+  if (launcher.getPSI() < 29 && !isRefilling) {
     isRefilling = true;
     motor1.set(ControlMode.PercentOutput, 1.0); // Start refilling
-  } else if (PSIRead() >= 31 && isRefilling) {
+  } else if (launcher.getPSI() >= 31 && isRefilling) {
     isRefilling = false;
     motor1.set(ControlMode.PercentOutput, 0.0); // Stop refilling
   }
-
+  }
   
 
   public void autonomousInit() {
@@ -293,8 +293,6 @@ public class Robot extends TimedRobot {
   
   public void teleopInit() {
     swerve.pushCalibration(true, swerve.getFusedAng()); // Updates the robot's position on the field.
-    coralSpitter.init(); // Should be called in autoInit() and teleopInit(). Required for the coralSpitter to function correctly.
-    algaeYeeter.init(); // Should be called in autoInit() and teleopInit(). Required for the algaeYeeter to function correctly.
   }
 
   public void teleopPeriodic() {
@@ -305,33 +303,14 @@ public class Robot extends TimedRobot {
     }
 
     // Sets both controllers to rumble for 0.7 seconds if a coral or algae has just been intaked or exhuasted.
-    if ((coralSpitter.getExhaustTimer() > 0.1 && coralSpitter.getExhaustTimer() < 0.8) || (coralSpitter.getIntakeTimer() > 0.1 && coralSpitter.getIntakeTimer() < 0.8)
-      || (algaeYeeter.getExhaustTimer() > 0.1 && algaeYeeter.getExhaustTimer() < 0.8) || (algaeYeeter.getIntakeTimer() > 0.1 && algaeYeeter.getIntakeTimer() < 0.8)) {
-      operator.setRumble(RumbleType.kBothRumble, 1.0);
-      driver.setRumble(RumbleType.kBothRumble, 1.0);
-    } else {
-      operator.setRumble(RumbleType.kBothRumble, 0.0);
-      driver.setRumble(RumbleType.kBothRumble, 0.0);
-    }
 
     if (driver.getPOV() == 0) currScoreMode = scoreMode.Algae; // D-Pad up
     if (driver.getPOV() == 90) currScoreMode = scoreMode.Branch; // D-pad left
     if (driver.getPOV() == 180) currScoreMode = scoreMode.L1; // D-pad down
     
-    coralSpitter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the coralSpitter to function correctly.
-    algaeYeeter.periodic(); // Should be called in autoPeroidic() and teleopPeriodic(). Required for the algaeYeeter to function correctly.
 
     if (driver.getRawButtonPressed(1)) boostMode = true; // A button sets boost mode. (100% speed up from default of 60%).
     if (driver.getRawButtonPressed(2)) boostMode = false; // B Button sets default mode (60% of full speed).
-    if (elevator.getPosition() > 10.0) {
-      speedScaleFactor = 0.15; 
-      boostMode = false;
-    } else if (boostMode) {
-      speedScaleFactor = 1.0;
-    } else {
-      speedScaleFactor = 0.65;
-    }
-    
     // Applies a deadband to controller inputs. Also limits the acceleration of controller inputs.
     double xVel = xAccLimiter.calculate(MathUtil.applyDeadband(-driver.getLeftY(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
     double yVel = yAccLimiter.calculate(MathUtil.applyDeadband(-driver.getLeftX(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
@@ -532,8 +511,6 @@ public class Robot extends TimedRobot {
   // Helps prevent loop overruns on startup by running every user created command in every class before the match starts. Not sure why this helps, but it does.
   public void runAll() { 
     swerve.resetDriveController(0.0);
-    swerve.:97
-      ();
     swerve.aimDrive(-3.0, 2.0, 105.0, false);
     swerve.driveTo(1.0, -2.0, -75.0);
     swerve.resetPathController(0);
