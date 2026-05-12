@@ -106,13 +106,21 @@ public class Robot extends TimedRobot {
     frontCandle.setControl(SolidColorRequest.withColor(currentColor));
     backCandle.setControl(SolidColorRequest);
   }
-  if (launcher.getPSI() < 29 && !isRefilling) {
-    isRefilling = true;
-    motor1.set(ControlMode.PercentOutput, 1.0); // Start refilling
-  } else if (launcher.getPSI() >= 31 && isRefilling) {
-    isRefilling = false;
-    motor1.set(ControlMode.PercentOutput, 0.0); // Stop refilling
-  }
+    if (driver.getRawButton(4)) launcher.launch();
+    if (driver.getLeftTriggerAxis() > 0.1) launcher.fill();
+    if (driver.getRightTriggerAxis() > 0.1) launcher.safe(true);
+    if (driver.getRightBumperButton()) launcher.safe(false);
+
+    if (driver.getPOV() == 0) {
+      launcher.setPSI(25);
+    } else if (driver.getPOV() == 90) {
+      launcher.setPSI(30);
+    } else if (driver.getPOV() == 180) {
+      launcher.setPSI(35);
+    } else if (driver.getPOV() == 270) {
+      launcher.setPSI(40);
+    }
+
   }
   
 
