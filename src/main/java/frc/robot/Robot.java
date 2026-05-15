@@ -14,8 +14,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class Robot extends TimedRobot {
-  private final XboxController driver = new XboxController(0); // Initializes the driver controller.
-  private final XboxController launcherController = new XboxController(1); // Initializes the launchert controller.
+  private final XboxController launcherController = new XboxController(0); // Initializes the launchert controller.
   private final Launcher launcher = new Launcher();
 
   // Limits the acceleration of the drivetrain by smoothing controller inputs.
@@ -142,16 +141,30 @@ public class Robot extends TimedRobot {
     for (int limelightIndex = 0; limelightIndex < swerve.limelights.length; limelightIndex++) { // Iterates through each limelight.
       swerve.addVisionEstimate(limelightIndex, true); // Checks to see ifs there are reliable April Tags in sight of the Limelight and updates the robot position on the field.
     }
+        double xVel = xAccLimiter.calculate(MathUtil.applyDeadband(-launcherController.getLeftY(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
+    double yVel = yAccLimiter.calculate(MathUtil.applyDeadband(-launcherController.getLeftX(), 0.05)*speedScaleFactor)*Drivetrain.maxVelTeleop;
+    double angVel = angAccLimiter.calculate(MathUtil.applyDeadband(-launcherController.getRightX(), 0.05)*rotationScaleFactor)*Drivetrain.maxAngVelTeleop;
 
-    // Sets both controllers to rumble for 0.7 seconds if a coral or algae has just been intaked or exhuasted.
-    if (driver.getRawButtonPressed(1)) boostMode = true; // A button sets boost mode. (100% speed up from default of 60%).
-    if (driver.getRawButtonPressed(2)) boostMode = false; // B Button sets default mode (60% of full speed).
-    if (driver.getRawButton(3)) { // X button
+    if (launcherController.getRawButton(3)) { // X button
       swerveLock = true; // Pressing the X-button causes the swerve modules to lock (for defense).
-    } else if (driver.getRawButton(4)){//Y button
+    } else if (launcherController.getRawButton(4)){//Y button
       swerveLock = false;//pressing the Y-button can get rid of the swervelock allowing the robot to move.
     }
-    if (driver.getRawButtonPressed(8)) swerve.resetGyro(); // Right center button re-zeros the angle reading of the gyro to the current angle of the robot. Should be called if the gyroscope readings are no longer well correlated with the field.
+
+    if (swerveLock) {
+      swerve.xLock(); // Locks the swerve modules (for defense).
+    } else {
+      swerve.drive(xVel, yVel, angVel, true, 0.0, 0.0); // Drive at the velocity demanded by the controller.
+    }
+    // Sets both controllers to rumble for 0.7 seconds if a coral or algae has just been intaked or exhuasted.
+    if (launcherController.getRawButtonPressed(1)) boostMode = true; // A button sets boost mode. (100% speed up from default of 60%).
+    if (launcherController.getRawButtonPressed(2)) boostMode = false; // B Button sets default mode (60% of full speed).
+    if (launcherController.getRawButton(3)) { // X button
+      swerveLock = true; // Pressing the X-button causes the swerve modules to lock (for defense).
+    } else if (launcherController.getRawButton(4)){//Y button
+      swerveLock = false;//pressing the Y-button can get rid of the swervelock allowing the robot to move.
+    }
+    if (launcherController.getRawButtonPressed(8)) swerve.resetGyro(); // Right center button re-zeros the angle reading of the gyro to the current angle of the robot. Should be called if the gyroscope readings are no longer well correlated with the field.
 
     if (launcherController.getAButton()) {
       launcher.setOutputSolenid(1.0); // Activate output solenoid
