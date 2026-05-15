@@ -52,14 +52,14 @@ class Drivetrain {
 
   // Initializes each swerve module.
   private final SwerveModule frontLeftModule = new SwerveModule(1, 2, 1, false,0.012695,"canivore"); 
-  private final SwerveModule frontRightModule = new SwerveModule(7, 8, 4, true, -0.006592 , "canivore");
+  private final SwerveModule frontRightModule = new SwerveModule(3, 4, 2, true, -0.006592 , "canivore");
   private final SwerveModule backRightModule = new SwerveModule(5, 6, 3, true, 0.446289 , "canivore");
-  private final SwerveModule backLeftModule = new SwerveModule(3, 4, 2, false, 0.064453, "canivore");
+  private final SwerveModule backLeftModule = new SwerveModule(7, 8, 4, false, 0.064453, "canivore");
   private final SwerveModule[] modules = {frontLeftModule, frontRightModule, backRightModule, backLeftModule};
   private SwerveModuleState[] moduleStates = kinematics.toSwerveModuleStates(ChassisSpeeds.fromFieldRelativeSpeeds(0.0, 0.0, 0.0, new Rotation2d()));
   private SwerveModulePosition[] modulePositions = new SwerveModulePosition[4];
 
-  private final Pigeon2 pigeon = new Pigeon2(0, "canivore"); // Pigeon 2.0 CAN Gyroscope
+  private final Pigeon2 pigeon = new Pigeon2(21, "canivore"); // Pigeon 2.0 CAN Gyroscope
   private final StatusSignal<Angle> pigeonYaw; // Stores the yaw angle measured by the pigeon. 
   private final StatusSignal<Angle> pigeonPitch; // Stores the pitch angle measured by the pigeon.
   private final StatusSignal<Angle> pigeonRoll; // Stores the roll angle measured by the pigeon.
