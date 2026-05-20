@@ -166,13 +166,13 @@ public class Robot extends TimedRobot {
     }
     if (launcherController.getRawButtonPressed(8)) swerve.resetGyro(); // Right center button re-zeros the angle reading of the gyro to the current angle of the robot. Should be called if the gyroscope readings are no longer well correlated with the field.
 
-    if (launcherController.getAButton()) {
+    if (launcherController.getLeftBumperButton()) {
       launcher.setOutputSolenid(1.0); // Activate output solenoid
     } else {
       launcher.setOutputSolenid(0.0); // Deactivate output solenoid
     }
 
-    if (launcherController.getBButton() && launcherController.getRightBumperButton()) {
+    if (launcherController.getRightBumperButton()) {
       launcher.setInputSolenoid(1.0); // Activate input solenoid
     } else {
       launcher.setInputSolenoid(0.0); // Deactivate input solenoid
